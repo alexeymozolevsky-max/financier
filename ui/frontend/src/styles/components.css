@@ -1,0 +1,1029 @@
+/* ============================================================================
+   components.css — библиотека компонентов веб-терминала financier: готовые
+   стили кнопок, полей, таблиц, панелей и индикаторов. Здесь только визуал
+   и состояния; бизнес-логика живёт в JS-слое.
+
+   components.css — component library of the financier web terminal.
+   Load FOURTH (after typography.css). Ready-made pro-terminal component
+   styles; business logic lives in the JS layer — this file covers visuals
+   and interaction states only (hover / focus-visible / active / disabled).
+   Expected DOM anatomy of each block (nodes/classes) is documented in
+   DESIGN.md.
+
+   components.css — ספריית רכיבים של טרמינל הווב financier: סגנונות מוכנים
+   לכפתורים, שדות, טבלאות, פאנלים ואינדיקטורים; כאן רק ויזואליה ומצבי
+   אינטראקציה, והלוגיקה העסקית נמצאת בשכבת ה-JS.
+   ============================================================================ */
+
+/* ==========================================================================
+   ░░ BUTTONS ░░
+   .btn (base) + variant and size modifiers. All buttons ≥ tap target.
+   ========================================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  height: 32px;
+  padding: 0 var(--sp-6);
+  border-radius: var(--r-md);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  line-height: 1;
+  white-space: nowrap;
+  user-select: none;
+  border: 1px solid transparent;
+  background: var(--surface-2);
+  color: var(--text);
+  transition: background-color var(--dur-fast) var(--ease-standard),
+              border-color var(--dur-fast) var(--ease-standard),
+              color var(--dur-fast) var(--ease-standard),
+              transform var(--dur-instant) var(--ease-standard),
+              box-shadow var(--dur-fast) var(--ease-standard);
+}
+.btn:hover         { background: var(--surface-raised); border-color: var(--border); }
+.btn:active        { transform: translateY(1px); }
+.btn:disabled,
+.btn[aria-disabled='true'] {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.btn .icon { width: 1em; height: 1em; flex: none; }
+
+/* Sizes */
+.btn--sm  { height: 26px; padding: 0 var(--sp-5); font-size: var(--fs-2xs); }
+.btn--md  { height: 32px; }
+.btn--lg  { height: 40px; padding: 0 var(--sp-10); font-size: var(--fs-md); }
+.btn--block { width: 100%; }
+.btn--icon { width: 32px; padding: 0; }            /* square icon button */
+.btn--icon.btn--lg { width: 40px; }
+
+/* On mobile, buttons/controls grow to the 44px tap target — see layout.css. */
+
+/* Variants */
+.btn--primary {
+  background: var(--accent);
+  color: var(--text-inverse);
+  border-color: transparent;
+}
+.btn--primary:hover  { background: var(--accent-hover); }
+.btn--primary:active { background: var(--accent-active); }
+
+.btn--ghost {
+  background: transparent;
+  color: var(--text-secondary);
+  border-color: transparent;
+}
+.btn--ghost:hover { background: var(--surface-2); color: var(--text); }
+
+.btn--outline {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text);
+}
+.btn--outline:hover { border-color: var(--border-strong); background: var(--surface-2); }
+
+/* Trade direction (BUY/LONG green, SELL/SHORT red) */
+.btn--up {
+  background: var(--up);
+  color: var(--text-on-up);
+}
+.btn--up:hover { background: var(--up-hover); }
+.btn--down {
+  background: var(--down);
+  color: var(--text-on-down);
+}
+.btn--down:hover { background: var(--down-hover); }
+
+/* DANGEROUS commands (kill switch / flatten). Prominent, require intent. */
+.btn--danger {
+  background: var(--down-soft);
+  color: var(--down);
+  border-color: var(--down);
+}
+.btn--danger:hover {
+  background: var(--down);
+  color: var(--text-on-down);
+  box-shadow: var(--glow-down);
+}
+/* Kill-switch active state (engaged) — filled, glowing. */
+.btn--danger.is-active {
+  background: var(--down);
+  color: var(--text-on-down);
+  box-shadow: var(--glow-down);
+}
+
+.btn--warn {
+  background: var(--warning-soft);
+  color: var(--warning);
+  border-color: var(--warning);
+}
+.btn--warn:hover { background: var(--warning); color: var(--text-inverse); }
+
+/* ==========================================================================
+   ░░ INPUTS / SELECTS ░░
+   .field — shared class for input/select/textarea.
+   Wrapper .form-row: <label class="t-label"> + .field.
+   ========================================================================== */
+.form-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.form-grid {
+  display: grid;
+  gap: var(--sp-6);
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+
+.field {
+  width: 100%;
+  height: 34px;
+  padding: 0 var(--sp-6);
+  background: var(--surface-sunken);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  transition: border-color var(--dur-fast) var(--ease-standard),
+              box-shadow var(--dur-fast) var(--ease-standard),
+              background-color var(--dur-fast) var(--ease-standard);
+}
+.field:hover:not(:disabled)  { border-color: var(--border-strong); }
+.field:focus-visible,
+.field:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.field:disabled { opacity: 0.5; }
+.field--invalid { border-color: var(--danger); }
+.field--invalid:focus { box-shadow: 0 0 0 3px var(--danger-soft); }
+
+/* Numeric field — monospaced */
+.field.num,
+.field--num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+textarea.field { height: auto; min-height: 72px; padding: var(--sp-4) var(--sp-6); resize: vertical; }
+
+select.field {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%2394a3b8'%3E%3Cpath d='M4.5 6.5 8 10l3.5-3.5z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right var(--sp-4) center;
+  padding-right: var(--sp-12);
+}
+
+/* Segmented control (history status filter, density picker, etc.) */
+.segmented {
+  display: inline-flex;
+  background: var(--surface-sunken);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 2px;
+  gap: 2px;
+}
+.segmented > button {
+  height: 26px;
+  padding: 0 var(--sp-5);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  color: var(--text-secondary);
+  transition: background-color var(--dur-fast) var(--ease-standard),
+              color var(--dur-fast) var(--ease-standard);
+}
+.segmented > button:hover { color: var(--text); }
+.segmented > button[aria-pressed='true'],
+.segmented > button.is-active {
+  background: var(--surface-raised);
+  color: var(--text);
+  box-shadow: var(--shadow-xs);
+}
+
+/* ==========================================================================
+   ░░ CARD / PANEL ░░
+   .panel — base container; .panel__head / .panel__body / .panel__foot.
+   ========================================================================== */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-lg);
+  box-shadow: var(--ring-hairline);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-6);
+  padding: var(--sp-5) var(--sp-8);
+  border-bottom: 1px solid var(--border-subtle);
+  min-height: 44px;
+}
+.panel__title {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+}
+.panel__actions { display: flex; align-items: center; gap: var(--sp-3); }
+.panel__body { padding: var(--sp-8); flex: 1; min-height: 0; }
+.panel__body--flush { padding: 0; }        /* full-width tables */
+.panel__foot {
+  padding: var(--sp-5) var(--sp-8);
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* ==========================================================================
+   ░░ KPI CARD ░░
+   Anatomy:
+     <article class="kpi">
+       <span class="kpi__label t-label">Free margin</span>
+       <span class="kpi__value num num-xl">12 480.50</span>
+       <span class="kpi__delta num num--up">+2.4%</span>   (opt.)
+       <div class="kpi__spark"> sparkline </div>            (opt.)
+     </article>
+   ========================================================================== */
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-6) var(--sp-8);
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-lg);
+  box-shadow: var(--ring-hairline);
+  min-width: 0;
+  position: relative;
+  overflow: hidden;
+}
+.kpi__label {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.kpi__value {
+  color: var(--text);
+  line-height: var(--lh-tight);
+}
+.kpi__delta {
+  font-size: var(--fs-xs);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.kpi__sub { font-size: var(--fs-2xs); color: var(--text-muted); }
+.kpi__spark { height: 36px; margin-top: var(--sp-2); }
+/* Colored left edge strip by sign (optional; class applied by JS) */
+.kpi--up::before, .kpi--down::before, .kpi--accent::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+}
+.kpi--up::before     { background: var(--up); }
+.kpi--down::before   { background: var(--down); }
+.kpi--accent::before { background: var(--accent); }
+
+/* KPI grid */
+.kpi-grid {
+  display: grid;
+  gap: var(--sp-6);
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+}
+
+/* ==========================================================================
+   ░░ DENSE TABLE ░░ (Positions / History / Orders)
+   Anatomy:
+     <div class="table-scroll" tabindex="0">
+       <table class="dt">
+         <thead><tr><th>…</th><th class="col-num">Qty</th>…</tr></thead>
+         <tbody>
+           <tr><td>…</td><td class="col-num">…</td>…</tr>
+         </tbody>
+       </table>
+     </div>
+   - .table-scroll: horizontal/vertical scrolling + sticky header.
+   - .dt--cozy: taller rows.
+   - .dt--zebra: row striping.
+   - numeric th/td: class .col-num (right-align, mono, tnum).
+   ========================================================================== */
+.table-scroll {
+  width: 100%;
+  overflow: auto;
+  position: relative;
+  /* momentum scrolling on touch devices */
+  -webkit-overflow-scrolling: touch;
+}
+
+.dt {
+  width: 100%;
+  font-size: var(--fs-xs);
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.dt thead th {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  text-align: left;
+  white-space: nowrap;
+  padding: var(--sp-4) var(--cell-px);
+  height: var(--row-h);
+  border-bottom: 1px solid var(--border);
+  user-select: none;
+}
+/* Sortable header */
+.dt thead th.is-sortable { cursor: pointer; }
+.dt thead th.is-sortable:hover { color: var(--text); }
+.dt thead th .sort-ind { margin-left: var(--sp-2); opacity: 0.5; }
+.dt thead th[aria-sort='ascending'] .sort-ind,
+.dt thead th[aria-sort='descending'] .sort-ind { opacity: 1; color: var(--accent); }
+
+.dt tbody td {
+  padding: var(--cell-py) var(--cell-px);
+  height: var(--row-h);
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.dt--cozy tbody td,
+.dt--cozy thead th { height: var(--row-h-cozy); }
+
+/* Numeric cells/headers */
+.dt .col-num {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+/* Zebra striping */
+.dt--zebra tbody tr:nth-child(even) td { background: rgba(255, 255, 255, 0.015); }
+
+/* Row hover */
+.dt tbody tr {
+  transition: background-color var(--dur-fast) var(--ease-standard);
+}
+.dt tbody tr:hover td { background: var(--surface-2); }
+
+/* Expandable row (history master-detail: position → its orders) */
+.dt tbody tr.is-expandable { cursor: pointer; }
+.dt tbody tr.is-expanded td { background: var(--surface-2); }
+.dt .dt-detail > td {
+  padding: 0;
+  background: var(--surface-sunken);
+}
+.dt .dt-detail__inner { padding: var(--sp-6) var(--sp-8); }
+
+/* Pinned first column (ticker) during horizontal scroll on mobile */
+.dt--pin-first thead th:first-child,
+.dt--pin-first tbody td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--surface);
+}
+.dt--pin-first thead th:first-child { z-index: calc(var(--z-sticky) + 1); background: var(--surface-2); }
+
+/* Table body empty state / loading */
+.dt-empty {
+  padding: var(--sp-16) var(--sp-8);
+  text-align: center;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+/* Skeleton row (loading) */
+.skeleton {
+  display: inline-block;
+  height: 0.8em;
+  width: 100%;
+  border-radius: var(--r-xs);
+  background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-raised) 37%, var(--surface-2) 63%);
+  background-size: 400% 100%;
+  animation: skeleton-shimmer 1.4s ease infinite;
+}
+@keyframes skeleton-shimmer {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+/* ==========================================================================
+   ░░ PILLS / BADGES ░░
+   .pill — base pill. Color modifiers by role/status.
+   ========================================================================== */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  height: 20px;
+  padding: 0 var(--sp-4);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.pill--up      { background: var(--up-soft);      color: var(--up);      border-color: rgba(16,185,129,0.3); }
+.pill--down    { background: var(--down-soft);    color: var(--down);    border-color: rgba(239,68,68,0.3); }
+.pill--accent  { background: var(--accent-soft);  color: var(--accent);  border-color: rgba(56,189,248,0.3); }
+.pill--warn    { background: var(--warning-soft); color: var(--warning); border-color: rgba(251,191,36,0.3); }
+.pill--neutral { background: var(--neutral-soft); color: var(--text-secondary); border-color: var(--border); }
+.pill--info    { background: rgba(129,140,248,0.14); color: var(--info); border-color: rgba(129,140,248,0.3); }
+
+/* Solid direction pills (BUY/LONG, SELL/SHORT) — more visible in tables */
+.pill--solid-up   { background: var(--up);   color: var(--text-on-up); }
+.pill--solid-down { background: var(--down); color: var(--text-on-down); }
+
+/* ==========================================================================
+   ░░ STATUS PILL (position/order) ░░
+   Anatomy: <span class="status-pill status-pill--open">OPEN</span>
+   Status→color mapping lives in DESIGN.md. JS applies the proper modifier.
+   ========================================================================== */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  height: 20px;
+  padding: 0 var(--sp-4);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.status-pill::before {
+  content: '';
+  width: 6px; height: 6px; border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+/* Positions: ACCUMULATING / OPEN / TRAILING / CLOSED / LIQUIDATED */
+.status-pill--accumulating { color: var(--accent);  background: var(--accent-soft); }
+.status-pill--open         { color: var(--up);      background: var(--up-soft); }
+.status-pill--trailing     { color: var(--warning); background: var(--warning-soft); }
+.status-pill--closed       { color: var(--text-secondary); background: var(--neutral-soft); }
+.status-pill--liquidated   { color: var(--down);    background: var(--down-soft); }
+/* Orders: PENDING/OPEN/PARTIAL/FILLED/CANCELED/REJECTED/TIMEOUT */
+.status-pill--pending  { color: var(--text-secondary); background: var(--neutral-soft); }
+.status-pill--partial  { color: var(--warning); background: var(--warning-soft); }
+.status-pill--filled   { color: var(--up);      background: var(--up-soft); }
+.status-pill--canceled { color: var(--text-muted); background: var(--neutral-soft); }
+.status-pill--rejected,
+.status-pill--timeout  { color: var(--down);    background: var(--down-soft); }
+
+/* ==========================================================================
+   ░░ ENVIRONMENT BADGE (PAPER / LIVE / BACKTEST) — in the header ░░
+   ========================================================================== */
+.env-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  height: 24px;
+  padding: 0 var(--sp-5);
+  border-radius: var(--r-md);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  border: 1px solid;
+}
+.env-badge::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
+.env-badge--paper    { color: var(--accent);  background: var(--accent-soft);  border-color: rgba(56,189,248,0.4); }
+.env-badge--backtest { color: var(--info);    background: rgba(129,140,248,0.14); border-color: rgba(129,140,248,0.4); }
+/* LIVE — maximally prominent (real money) */
+.env-badge--live {
+  color: var(--text-on-down);
+  background: var(--down);
+  border-color: var(--down);
+  box-shadow: var(--glow-down);
+  animation: env-live-pulse 2.4s var(--ease-standard) infinite;
+}
+.env-badge--live::before { background: var(--text-on-down); }
+@keyframes env-live-pulse {
+  0%, 100% { box-shadow: 0 0 0 1px var(--down), 0 0 0 0 rgba(239,68,68,0.0); }
+  50%      { box-shadow: 0 0 0 1px var(--down), 0 0 10px 1px rgba(239,68,68,0.4); }
+}
+
+/* ==========================================================================
+   ░░ WS STATUS INDICATOR (connected / reconnecting / down) ░░
+   Anatomy: <span class="ws-status ws-status--connected"><span class="ws-status__dot"></span>Live</span>
+   ========================================================================== */
+.ws-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  height: 24px;
+  padding: 0 var(--sp-4);
+  border-radius: var(--r-md);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  color: var(--text-secondary);
+}
+.ws-status__dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--neutral);
+  flex: none;
+  position: relative;
+}
+.ws-status--connected   { color: var(--up); }
+.ws-status--connected   .ws-status__dot { background: var(--up); box-shadow: 0 0 0 0 rgba(16,185,129,0.5); animation: ws-pulse 2s var(--ease-out) infinite; }
+.ws-status--reconnecting { color: var(--warning); }
+.ws-status--reconnecting .ws-status__dot { background: var(--warning); animation: ws-blink 1s steps(2) infinite; }
+.ws-status--down         { color: var(--down); }
+.ws-status--down         .ws-status__dot { background: var(--down); }
+@keyframes ws-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(16,185,129,0.5); }
+  70%  { box-shadow: 0 0 0 6px rgba(16,185,129,0); }
+  100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); }
+}
+@keyframes ws-blink { 0% { opacity: 1; } 100% { opacity: 0.3; } }
+
+/* ==========================================================================
+   ░░ CONSENSUS TRAFFIC LIGHT (QCS) ░░
+   Anatomy:
+     <div class="consensus consensus--long">
+       <span class="consensus__dir">LONG</span>
+       <div class="consensus__qcs">
+         <div class="consensus__bar"><span style="width:72%"></span></div>
+         <span class="num consensus__qcs-val">0.72</span>
+       </div>
+       <div class="consensus__scores"> ...4 mini-scores... </div>
+     </div>
+   JS applies the --long / --short / --neutral modifier based on direction.
+   ========================================================================== */
+.consensus {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  padding: var(--sp-6) var(--sp-8);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  --consensus-color: var(--neutral);
+}
+.consensus--long    { --consensus-color: var(--up);   border-color: rgba(16,185,129,0.35); }
+.consensus--short   { --consensus-color: var(--down); border-color: rgba(239,68,68,0.35); }
+.consensus--neutral { --consensus-color: var(--neutral); }
+
+.consensus__dir {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-4);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--consensus-color);
+}
+.consensus__dir::before {
+  content: '';
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--consensus-color);
+  box-shadow: 0 0 12px var(--consensus-color);
+  flex: none;
+}
+.consensus__qcs { display: flex; align-items: center; gap: var(--sp-5); }
+.consensus__qcs-val { font-size: var(--fs-xl); font-weight: var(--fw-bold); color: var(--consensus-color); }
+.consensus__bar {
+  flex: 1;
+  height: 8px;
+  background: var(--surface-sunken);
+  border-radius: var(--r-pill);
+  overflow: hidden;
+}
+.consensus__bar > span {
+  display: block;
+  height: 100%;
+  background: var(--consensus-color);
+  border-radius: var(--r-pill);
+  transition: width var(--dur-slow) var(--ease-out);
+}
+/* QCS_THRESHOLD=0.65 activation threshold — marker tick on the bar */
+.consensus__bar { position: relative; }
+.consensus__bar::after {
+  content: '';
+  position: absolute; top: -2px; bottom: -2px;
+  left: 65%;            /* QCS_THRESHOLD */
+  width: 2px;
+  background: var(--text-muted);
+  opacity: 0.7;
+}
+/* 4 cluster scores (s_micro/s_vol/s_deriv/s_ai) */
+.consensus__scores {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--sp-4);
+}
+.score-chip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--surface-sunken);
+  border-radius: var(--r-sm);
+}
+.score-chip__label { font-size: var(--fs-3xs); color: var(--text-muted); letter-spacing: var(--tracking-wide); text-transform: uppercase; }
+.score-chip__val { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
+
+/* ==========================================================================
+   ░░ EVENT FEED (Terminal right rail) ░░
+   Anatomy:
+     <ul class="feed">
+       <li class="feed__item feed__item--order">
+         <span class="feed__time num">12:30:05</span>
+         <span class="feed__tag pill pill--accent">ORDER</span>
+         <span class="feed__msg">…</span>
+       </li>
+     </ul>
+   ========================================================================== */
+.feed {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  height: 100%;
+}
+.feed__item {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: baseline;
+  gap: var(--sp-4);
+  padding: var(--sp-4) var(--sp-6);
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: var(--fs-xs);
+  animation: feed-in var(--dur-base) var(--ease-out);
+}
+@keyframes feed-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: none; }
+}
+.feed__time { color: var(--text-muted); font-size: var(--fs-2xs); }
+.feed__tag  { flex: none; }
+.feed__msg  { color: var(--text); min-width: 0; overflow-wrap: anywhere; }
+/* Row color accent by event type (left edge strip) */
+.feed__item--exec  { box-shadow: inset 2px 0 0 var(--up); }
+.feed__item--order { box-shadow: inset 2px 0 0 var(--accent); }
+.feed__item--anomaly { box-shadow: inset 2px 0 0 var(--warning); }
+.feed__item--ai    { box-shadow: inset 2px 0 0 var(--info); }
+.feed__item--audit { box-shadow: inset 2px 0 0 var(--neutral); }
+
+/* ==========================================================================
+   ░░ ORDER BOOK — for the Terminal ░░
+   Anatomy:
+     <div class="ob">
+       <div class="ob__side ob__side--asks"> rows … </div>
+       <div class="ob__spread"><span class="num">…</span></div>
+       <div class="ob__side ob__side--bids"> rows … </div>
+     </div>
+     row: <div class="ob__row"><span class="num ob__price">…</span><span class="num ob__qty">…</span><i class="ob__depth" style="width:42%"></i></div>
+   ========================================================================== */
+.ob { display: flex; flex-direction: column; font-size: var(--fs-2xs); }
+.ob__side { display: flex; flex-direction: column; }
+.ob__side--asks { flex-direction: column-reverse; }
+.ob__row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-4);
+  padding: 2px var(--sp-6);
+  line-height: var(--row-h-cozy);
+  height: 22px;
+  align-items: center;
+}
+.ob__price { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: left; z-index: 1; }
+.ob__qty   { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; color: var(--text-secondary); z-index: 1; }
+/* Depth bar (background behind the row) */
+.ob__depth { position: absolute; top: 1px; bottom: 1px; right: 0; z-index: 0; border-radius: var(--r-xs) 0 0 var(--r-xs); }
+.ob__side--asks .ob__price { color: var(--down); }
+.ob__side--asks .ob__depth { background: var(--down-soft); }
+.ob__side--bids .ob__price { color: var(--up); }
+.ob__side--bids .ob__depth { background: var(--up-soft); }
+.ob__spread {
+  display: flex; align-items: center; justify-content: center; gap: var(--sp-4);
+  padding: var(--sp-4) var(--sp-6);
+  border-block: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-weight: var(--fw-semibold);
+}
+
+/* ==========================================================================
+   ░░ MACRO STRIP (VWAP/VPOC/funding) ░░
+   Horizontal metric ribbon: <div class="metric-strip"> .metric* </div>
+   ========================================================================== */
+.metric-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-8);
+  padding: var(--sp-4) var(--sp-8);
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-md);
+}
+.metric {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+  font-size: var(--fs-xs);
+}
+.metric__label { color: var(--text-muted); font-size: var(--fs-2xs); letter-spacing: var(--tracking-wide); text-transform: uppercase; }
+.metric__val   { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: var(--fw-semibold); color: var(--text); }
+
+/* ==========================================================================
+   ░░ SPARKLINE CONTAINER ░░ (for KPI / equity preview; SVG drawn by JS)
+   ========================================================================== */
+.sparkline { display: block; width: 100%; height: 100%; }
+.sparkline path.spark-line { fill: none; stroke: var(--accent); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.sparkline path.spark-area { fill: var(--accent-soft); stroke: none; }
+.sparkline.is-up   path.spark-line { stroke: var(--up); }   .sparkline.is-up   path.spark-area { fill: var(--up-soft); }
+.sparkline.is-down path.spark-line { stroke: var(--down); } .sparkline.is-down path.spark-area { fill: var(--down-soft); }
+
+/* lightweight-charts container (Terminal/Equity). JS mounts the chart inside. */
+.chart-host { position: relative; width: 100%; height: 100%; min-height: 240px; }
+.chart-host__overlay {
+  position: absolute; top: var(--sp-4); left: var(--sp-4); z-index: 2;
+  display: flex; gap: var(--sp-6); pointer-events: none;
+}
+
+/* ==========================================================================
+   ░░ PROGRESS BAR ░░ (history import)
+   Anatomy:
+     <div class="progress" role="progressbar" aria-valuenow="42" aria-valuemin="0" aria-valuemax="100">
+       <div class="progress__fill" style="width:42%"></div>
+     </div>
+   ========================================================================== */
+.progress {
+  width: 100%;
+  height: 8px;
+  background: var(--surface-sunken);
+  border-radius: var(--r-pill);
+  overflow: hidden;
+}
+.progress__fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: var(--r-pill);
+  transition: width var(--dur-slow) var(--ease-out);
+}
+.progress--up   .progress__fill { background: var(--up); }
+.progress--warn .progress__fill { background: var(--warning); }
+.progress--down .progress__fill { background: var(--down); }
+/* Indeterminate progress (starts without % while months_total is computed) */
+.progress--indeterminate .progress__fill {
+  width: 35% !important;
+  animation: progress-indet 1.2s var(--ease-standard) infinite;
+}
+@keyframes progress-indet {
+  0%   { transform: translateX(-120%); }
+  100% { transform: translateX(320%); }
+}
+
+/* ==========================================================================
+   ░░ TOAST ░░
+   Anatomy (markup as produced by the JS layer):
+     <div class="toast-stack" aria-live="polite">
+       <div class="toast toast--success" role="status">
+         <span class="toast__icon">✓</span>
+         <div class="toast__body"><strong>…</strong><span>…</span></div>
+         <button class="toast__close" aria-label="Закрыть">×</button>
+       </div>
+     </div>
+   ========================================================================== */
+.toast-stack {
+  position: fixed;
+  z-index: var(--z-toast);
+  right: var(--sp-8);
+  bottom: calc(var(--sp-8) + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  max-width: min(380px, calc(100vw - var(--sp-16)));
+  pointer-events: none;
+}
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-5);
+  padding: var(--sp-5) var(--sp-6);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-lg);
+  font-size: var(--fs-xs);
+  animation: toast-in var(--dur-base) var(--ease-spring);
+}
+.toast.is-leaving { animation: toast-out var(--dur-base) var(--ease-in) forwards; }
+@keyframes toast-in  { from { opacity: 0; transform: translateX(16px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes toast-out { to   { opacity: 0; transform: translateX(16px) scale(0.98); } }
+.toast__icon { flex: none; font-weight: var(--fw-bold); line-height: 1.4; }
+.toast__body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.toast__body strong { font-weight: var(--fw-semibold); }
+.toast__body span   { color: var(--text-secondary); }
+.toast__close { flex: none; color: var(--text-muted); font-size: var(--fs-lg); line-height: 1; padding: 0 var(--sp-2); }
+.toast__close:hover { color: var(--text); }
+.toast--success { border-left-color: var(--up); }    .toast--success .toast__icon { color: var(--up); }
+.toast--error   { border-left-color: var(--down); }  .toast--error   .toast__icon { color: var(--down); }
+.toast--warn    { border-left-color: var(--warning); } .toast--warn  .toast__icon { color: var(--warning); }
+.toast--info    { border-left-color: var(--accent); } .toast--info    .toast__icon { color: var(--accent); }
+
+/* ==========================================================================
+   ░░ MODAL ░░ (double-confirm for dangerous commands: kill-switch/flatten)
+   Anatomy (markup as produced by the JS layer):
+     <div class="modal-overlay" data-open>
+       <div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-title">
+         <div class="modal__danger-banner"> ⚠ БОЕВОЙ КОНТУР … </div>   (LIVE only)
+         <header class="modal__head"><h2 id="m-title" class="modal__title">…</h2>
+           <button class="modal__close btn btn--icon btn--ghost" aria-label="Закрыть">×</button></header>
+         <div class="modal__body">…</div>
+         <footer class="modal__foot">
+           <button class="btn btn--ghost">Отмена</button>
+           <button class="btn btn--danger">Подтвердить</button>
+         </footer>
+       </div>
+     </div>
+   ========================================================================== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  background: var(--overlay-bg);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-8);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--dur-base) var(--ease-standard), visibility var(--dur-base);
+}
+.modal-overlay[data-open] { opacity: 1; visibility: visible; }
+.modal {
+  z-index: var(--z-modal);
+  width: 100%;
+  max-width: 460px;
+  max-height: calc(100dvh - var(--sp-16));
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-xl);
+  overflow: hidden;
+  transform: translateY(12px) scale(0.98);
+  transition: transform var(--dur-base) var(--ease-spring);
+}
+.modal-overlay[data-open] .modal { transform: none; }
+.modal__head {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-6);
+  padding: var(--sp-8); border-bottom: 1px solid var(--border-subtle);
+}
+.modal__title { font-size: var(--fs-lg); font-weight: var(--fw-bold); }
+.modal__body { padding: var(--sp-8); overflow-y: auto; font-size: var(--fs-sm); line-height: var(--lh-normal); color: var(--text-secondary); }
+.modal__body strong { color: var(--text); }
+.modal__foot { display: flex; gap: var(--sp-4); justify-content: flex-end; padding: var(--sp-6) var(--sp-8); border-top: 1px solid var(--border-subtle); }
+.modal__close { color: var(--text-muted); }
+
+/* Large red banner shown when confirming commands on the LIVE account */
+.modal__danger-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-5);
+  padding: var(--sp-6) var(--sp-8);
+  background: var(--down);
+  color: var(--text-on-down);
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-md);
+  letter-spacing: var(--tracking-tight);
+}
+.modal__danger-banner .icon { width: 1.4em; height: 1.4em; flex: none; }
+
+/* ==========================================================================
+   ░░ DROPDOWN / TICKER SELECTOR ░░
+   ========================================================================== */
+.dropdown { position: relative; }
+.dropdown__menu {
+  position: absolute;
+  top: calc(100% + var(--sp-3));
+  min-width: 160px;
+  z-index: var(--z-dropdown);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-lg);
+  padding: var(--sp-3);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.dropdown__item {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-6);
+  height: 32px; padding: 0 var(--sp-5);
+  border-radius: var(--r-sm);
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+}
+.dropdown__item:hover { background: var(--surface-2); color: var(--text); }
+.dropdown__item[aria-selected='true'] { color: var(--accent); }
+.dropdown__item:disabled { opacity: 0.4; }   /* inactive ticker (only BTCUSDT is live) */
+
+/* ---------------------------------------------------------------------------
+   Strategy runtime-config form (phaseA preset) — Settings / Backtest tabs.
+   --------------------------------------------------------------------------- */
+.cfg-group { margin-bottom: var(--sp-8); }
+
+/* Checkbox toggle for bool fields */
+.cfg-toggle {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* Per-ticker microstructure threshold table */
+.cfg-instr { overflow-x: auto; }
+.cfg-instr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+}
+.cfg-instr-table th,
+.cfg-instr-table td {
+  padding: var(--cell-py) var(--cell-px);
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+  white-space: nowrap;
+}
+.cfg-instr-table th {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+.cfg-instr-table .field--num { width: 8rem; }
+
+/* ==========================================================================
+   ░░ SECTION TABS / TOGGLE SWITCH ░░
+   ========================================================================== */
+.switch {
+  --w: 38px; --h: 20px;
+  position: relative; width: var(--w); height: var(--h);
+  border-radius: var(--r-pill); background: var(--surface-2);
+  border: 1px solid var(--border);
+  transition: background-color var(--dur-base) var(--ease-standard);
+  flex: none;
+}
+.switch::after {
+  content: ''; position: absolute; top: 2px; left: 2px;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--text-secondary);
+  transition: transform var(--dur-base) var(--ease-spring), background-color var(--dur-base);
+}
+.switch[aria-checked='true'] { background: var(--accent); border-color: var(--accent); }
+.switch[aria-checked='true']::after { transform: translateX(calc(var(--w) - var(--h))); background: var(--text-inverse); }
+
+/* ==========================================================================
+   ░░ EMPTY STATE / NOTICE BANNER ░░ (backtest not-yet-available placeholder, empty data)
+   ========================================================================== */
+.empty-state {
+  display: flex; flex-direction: column; align-items: center; gap: var(--sp-6);
+  text-align: center;
+  padding: var(--sp-24) var(--sp-8);
+  color: var(--text-secondary);
+}
+.empty-state__icon { font-size: 2rem; opacity: 0.5; }
+.empty-state__title { font-size: var(--fs-lg); font-weight: var(--fw-semibold); color: var(--text); }
+.empty-state__text { max-width: 46ch; font-size: var(--fs-sm); }
+
+.notice {
+  display: flex; gap: var(--sp-5); align-items: flex-start;
+  padding: var(--sp-6) var(--sp-8);
+  border-radius: var(--r-md);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+}
+.notice__icon { flex: none; }
+.notice--warn   { border-color: rgba(251,191,36,0.4); background: var(--warning-soft); }
+.notice--warn   .notice__icon { color: var(--warning); }
+.notice--accent { border-color: rgba(56,189,248,0.4); background: var(--accent-soft); }
+.notice--accent .notice__icon { color: var(--accent); }
+.notice--danger { border-color: var(--down); background: var(--down-soft); }
+.notice--danger .notice__icon { color: var(--down); }

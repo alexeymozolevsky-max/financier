@@ -1,0 +1,198 @@
+/* ============================================================================
+   typography.css — Типографская шкала и числовые классы терминала financier
+   ----------------------------------------------------------------------------
+   Заголовки, метки и — главное — моноширинные числа с tabular-nums: цифры
+   одинаковой ширины, поэтому колонки цен и объёмов ровно выравниваются по
+   разрядам и не «прыгают» при тике.
+
+   Typography scale and numeric utility classes for the financier terminal.
+   Must be loaded THIRD (after base.css). The core pro-terminal rule: ALL
+   numerals are monospaced with tabular-nums — equal digit width makes table
+   columns align by digit and keeps prices from jittering on ticks. Contract
+   for frontend-vanilla: wrap every number (price, qty, PnL, %, time, id) in
+   <span class="num">…</span> or put the .num class on the cell/element;
+   alignment breaks without it.
+
+   סולם טיפוגרפי ומחלקות עזר מספריות של טרמינל financier: כותרות, תוויות,
+   ובעיקר ספרות monospace עם tabular-nums — רוחב אחיד לכל ספרה, כך שעמודות
+   מחירים וכמויות מיושרות לפי ספרות ואינן "קופצות" בכל tick.
+   ============================================================================ */
+
+/* ==========================================================================
+   1. HEADINGS AND TEXT SCALE (Inter UI font)
+   ========================================================================== */
+
+.t-hero    { font-size: var(--fs-3xl); font-weight: var(--fw-bold);     line-height: var(--lh-tight); letter-spacing: var(--tracking-tight); }
+.t-title   { font-size: var(--fs-2xl); font-weight: var(--fw-bold);     line-height: var(--lh-tight); letter-spacing: var(--tracking-tight); }
+.t-h1      { font-size: var(--fs-xl);  font-weight: var(--fw-semibold); line-height: var(--lh-snug); }
+.t-h2      { font-size: var(--fs-lg);  font-weight: var(--fw-semibold); line-height: var(--lh-snug); }
+.t-h3      { font-size: var(--fs-md);  font-weight: var(--fw-semibold); line-height: var(--lh-snug); }
+.t-body    { font-size: var(--fs-sm);  font-weight: var(--fw-regular);  line-height: var(--lh-normal); }
+.t-sm      { font-size: var(--fs-xs);  font-weight: var(--fw-regular);  line-height: var(--lh-snug); }
+.t-xs      { font-size: var(--fs-2xs); font-weight: var(--fw-regular);  line-height: var(--lh-snug); }
+
+/* Caps label: KPI captions, column headers, section titles. */
+.t-label {
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-snug);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+/* Text tone (role) */
+.t-secondary { color: var(--text-secondary); }
+.t-muted     { color: var(--text-muted); }
+.t-up        { color: var(--up); }
+.t-down      { color: var(--down); }
+.t-accent    { color: var(--accent); }
+.t-warn      { color: var(--warning); }
+.t-neutral   { color: var(--neutral); }
+
+/* Weight */
+.fw-regular  { font-weight: var(--fw-regular); }
+.fw-medium   { font-weight: var(--fw-medium); }
+.fw-semibold { font-weight: var(--fw-semibold); }
+.fw-bold     { font-weight: var(--fw-bold); }
+
+/* Truncation */
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   2. NUMBERS — JetBrains Mono + tabular-nums (the CORE of the terminal)
+   ========================================================================== */
+
+/* Base numeric class. Apply to ANY number. */
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1, 'zero' 1; /* tnum=tabular figures, zero=slashed zero */
+  letter-spacing: 0;
+  /* Numbers in rows sit slightly tighter vertically. */
+  line-height: var(--lh-tight);
+  font-variant-ligatures: none; /* ligatures are unwanted in code/numbers */
+}
+
+/* Size modifiers for numbers (inherit mono + tnum from .num). */
+.num-xs  { font-size: var(--fs-2xs); }
+.num-sm  { font-size: var(--fs-xs); }
+.num-md  { font-size: var(--fs-sm); }
+.num-lg  { font-size: var(--fs-lg); font-weight: var(--fw-semibold); }
+.num-xl  { font-size: var(--fs-xl); font-weight: var(--fw-semibold); }
+/* Hero number: the large price in the Terminal header / KPI. */
+.num-hero {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--tracking-tight);
+}
+
+/* Number color by sign (PnL/change). Contract semantics:
+   >0 → up, <0 → down, zero/null → neutral. JS assigns the class per value. */
+.num--up      { color: var(--up); }
+.num--down    { color: var(--down); }
+.num--neutral { color: var(--neutral); }
+
+/* Dimmed zero (e.g. "0.00" when insignificant). */
+.num--dim     { color: var(--text-muted); }
+
+/* ==========================================================================
+   3. EM-DASH badge for orphan fields
+   Any null/empty/missing field renders as an em-dash — NEVER undefined/NaN/0.
+   frontend-vanilla renders <span class="dash" aria-label="нет данных">—</span>
+   ========================================================================== */
+.dash {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+/* ==========================================================================
+   4. ALIGNMENT (numeric table columns — right-aligned)
+   ========================================================================== */
+.ta-left   { text-align: left; }
+.ta-center { text-align: center; }
+.ta-right  { text-align: right; }
+/* Numeric column: always right-aligned + tnum (applied to th/td directly). */
+.col-num {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   5. VALUE-CHANGE HIGHLIGHT (price flash) — JS adds the class on a tick and
+      removes it on a timer
+   ========================================================================== */
+@keyframes flash-up {
+  0%   { background-color: var(--flash-up-bg); }
+  100% { background-color: transparent; }
+}
+@keyframes flash-down {
+  0%   { background-color: var(--flash-down-bg); }
+  100% { background-color: transparent; }
+}
+.flash-up {
+  animation: flash-up var(--flash-dur) var(--ease-out);
+  border-radius: var(--r-xs);
+}
+.flash-down {
+  animation: flash-down var(--flash-dur) var(--ease-out);
+  border-radius: var(--r-xs);
+}
+
+/* ==========================================================================
+   6. FONTS — EXPECTED to be wired in index.html (there is no build step!)
+   --------------------------------------------------------------------------
+   Option A (CDN, simpler, browser needs internet access):
+     In the <head> of index.html:
+       <link rel="preconnect" href="https://fonts.googleapis.com">
+       <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+       <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+   Option B (local, recommended for prod behind nginx — no external deps):
+     Put the .woff2 files into frontend2/src/assets/fonts/ and declare
+     @font-face BELOW. Uncomment the block and fix the paths.
+     font-display: swap — text shows immediately with the system fallback,
+     no FOIT.
+
+   Either way the system fallback is already defined in --font-ui /
+   --font-mono (tokens.css), so the terminal stays readable even if the
+   web font never loads.
+   ========================================================================== */
+
+/*
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/src/assets/fonts/Inter-Variable.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/src/assets/fonts/JetBrainsMono-Variable.woff2') format('woff2');
+}
+*/

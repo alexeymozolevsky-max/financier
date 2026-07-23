@@ -1,0 +1,12 @@
+# Development and test dependencies; not required in the production image.
+# Install into the container: docker compose exec -u root engine pip install -r requirements-dev.txt
+-r requirements.txt
+
+# Testing
+pytest==8.2.2
+pytest-asyncio==0.23.7
+
+# Linting / type checking / git hooks
+ruff==0.6.9
+mypy==1.11.2
+pre-commit==3.8.0

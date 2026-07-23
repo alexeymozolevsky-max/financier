@@ -1,0 +1,51 @@
+# Code quality tooling configuration.
+# Run inside the container (Python 3.12):
+#   docker compose exec -u root -w /app engine ruff check .
+#   docker compose exec -u root -w /app engine mypy
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+exclude = [".git", "__pycache__", ".venv", "venv"]
+
+[tool.ruff.lint]
+# The gate focuses on REAL defects rather than cosmetics, to avoid noisy
+# churn across the prototype:
+#   F — pyflakes (unused imports/variables, undefined names, f-strings);
+#   B — flake8-bugbear (likely bugs: loop-variable capture, zip without strict, etc.).
+# Style rule sets (E/W — whitespace, I — import sorting, UP — syntax
+# modernization) are intentionally deferred to a separate cosmetic cleanup.
+select = ["F", "B"]
+ignore = [
+    "B008",  # calls in argument defaults (the Field(...)/Depends() pattern)
+]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+warn_unused_configs = true
+plugins = ["pydantic.mypy"]
+# The project uses implicit namespace packages (no app/__init__.py), so the
+# package base is set explicitly; otherwise mypy sees each module twice
+# (redis_bus and app.core.redis_bus).
+explicit_package_bases = true
+namespace_packages = true
+mypy_path = "."
+# Pragmatic baseline for a research prototype: the type gate covers only the
+# CLEANLY typeable surface — data contracts (Pydantic schemas) and pure logic
+# (volatility, locks). The Redis-bound core (redis_bus/risk_engine/order_router/
+# fusion_hub) produces systematic noise from redis-py typing (async methods
+# typed as Awaitable[T] | T) and Optional[Redis] access; its strict typing is
+# deferred to future work.
+files = ["app/schemas", "app/core/volatility.py", "app/core/locks.py", "app/core/backoff.py", "app/core/pnl.py", "app/core/clock.py", "app/core/metrics.py", "app/core/instrument_registry.py", "app/core/strategy_config.py", "app/core/derivatives.py"]
+check_untyped_defs = true
+disallow_untyped_defs = false
+warn_redundant_casts = true
+
+# redis_bus is intentionally OUTSIDE the strict typing surface (redis-py noise:
+# async methods typed as Awaitable[T] | T). It is pulled into the analysis as a
+# dependency of strategy_config, so its errors are silenced here without
+# widening the strictly typed surface.
+[[tool.mypy.overrides]]
+module = "app.core.redis_bus"
+ignore_errors = true

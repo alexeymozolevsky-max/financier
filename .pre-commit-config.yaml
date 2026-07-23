@@ -1,0 +1,23 @@
+# Code quality git hooks.
+# Install:  pip install pre-commit && pre-commit install
+# Run all:  pre-commit run --all-files
+#
+# Note: only hooks that do NOT require the application dependencies live here.
+# The ruff hook ships its own binary and runs on any host Python (including 3.14).
+# mypy and pytest require the application dependencies (Docker/CI) and are NOT
+# included as local hooks — they run in CI (.github/workflows/ci.yml).
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.6.9
+    hooks:
+      - id: ruff
+        args: [--fix]
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: check-yaml
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+      - id: detect-private-key

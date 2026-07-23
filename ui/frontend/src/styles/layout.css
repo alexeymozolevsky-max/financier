@@ -1,0 +1,392 @@
+/* ============================================================================
+   layout.css — app shell терминала financier: шапка, навигация, сетки
+   контента и адаптивные брейкпоинты (mobile-first).
+
+   layout.css — app shell of the financier terminal: header, navigation,
+   content grids and responsive behavior. Load FIFTH (last). Mobile-first:
+   base styles target narrow screens, wider layouts come via
+   @media (min-width). Breakpoints (for reference, from tokens.css):
+     sm 480 · md 768 · lg 1024 · xl 1280 · 2xl 1600
+   Skeleton:
+     <body>
+       <a class="skip-link" href="#main">…</a>
+       <header class="app-header"> … </header>
+       <nav class="tabbar"> … </nav>                (desktop/tablet — under header)
+       <main id="main" class="app-main"> view </main>
+       <nav class="bottomnav"> … </nav>             (mobile — fixed at bottom)
+     </body>
+
+   layout.css — ה-app shell של טרמינל financier: כותרת עליונה, ניווט,
+   רשתות תוכן ונקודות שבירה רספונסיביות בגישת mobile-first.
+   ============================================================================ */
+
+/* ==========================================================================
+   ROOT LAYOUT
+   ========================================================================== */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
+.app-main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding: var(--sp-6);
+  /* bottom reserve for the fixed mobile bottom nav (overridden in @media) */
+  padding-bottom: calc(var(--bottomnav-h) + env(safe-area-inset-bottom) + var(--sp-6));
+  min-width: 0;
+}
+
+/* ==========================================================================
+   APP HEADER (.app-header)
+   Anatomy:
+     <header class="app-header">
+       <div class="app-header__brand"> logo + ticker-selector </div>
+       <div class="app-header__center"> price (hidden on mobile) </div>
+       <div class="app-header__actions">
+         <span class="ws-status …"></span>
+         <span class="env-badge …"></span>
+         <button class="btn btn--danger" data-kill>Kill switch</button>
+         <button class="btn btn--warn" data-flatten>Flatten</button>
+       </div>
+     </header>
+   ========================================================================== */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-5);
+  height: var(--header-h);
+  padding: 0 var(--sp-6);
+  padding-top: env(safe-area-inset-top);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.app-header__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-5);
+  flex: none;
+}
+.app-header__logo {
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-md);
+  letter-spacing: var(--tracking-tight);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.app-header__logo .mark { color: var(--accent); }
+.app-header__center {
+  display: none;          /* shown at ≥md */
+  align-items: baseline;
+  gap: var(--sp-5);
+  flex: 1;
+  min-width: 0;
+}
+.app-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  margin-left: auto;
+  flex: none;
+}
+
+/* Ticker selector in the header */
+.ticker-select {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  height: 30px;
+  padding: 0 var(--sp-5);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  border: 1px solid var(--border-subtle);
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+.ticker-select:hover { border-color: var(--border); }
+.ticker-select .caret { color: var(--text-muted); }
+
+/* On narrow screens hide the danger-button labels, keep the icons */
+.app-header__actions .btn-label { display: none; }
+
+/* ==========================================================================
+   TAB NAVIGATION — desktop/tablet (horizontal, under the header)
+   Anatomy:
+     <nav class="tabbar" role="tablist">
+       <a class="tab" role="tab" aria-selected="true" href="#/terminal">
+         <span class="tab__icon">▤</span><span class="tab__label">Terminal</span>
+       </a> …
+     </nav>
+   Hidden on mobile (.bottomnav is used instead).
+   ========================================================================== */
+.tabbar {
+  display: none;       /* hidden on mobile — .bottomnav is used there */
+  align-items: center;
+  gap: var(--sp-2);
+  height: var(--tabbar-h);
+  padding: 0 var(--sp-6);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border-subtle);
+  position: sticky;
+  top: var(--header-h);
+  z-index: calc(var(--z-header) - 1);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabbar::-webkit-scrollbar { display: none; }
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  height: 36px;
+  padding: 0 var(--sp-6);
+  border-radius: var(--r-md);
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+  position: relative;
+  transition: color var(--dur-fast) var(--ease-standard),
+              background-color var(--dur-fast) var(--ease-standard);
+}
+.tab:hover { color: var(--text); background: var(--surface-2); }
+.tab__icon { font-size: 1.05em; opacity: 0.85; }
+.tab[aria-selected='true'] {
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: var(--fw-semibold);
+}
+/* Underline indicator of the active tab */
+.tab[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  left: var(--sp-6); right: var(--sp-6);
+  bottom: -1px; height: 2px;
+  background: var(--accent);
+  border-radius: var(--r-pill);
+}
+
+/* ==========================================================================
+   BOTTOM TAB NAVIGATION — mobile (fixed, native-app style)
+   Same markup inside .bottomnav: 6 tabs, icon above the label.
+   ========================================================================== */
+.bottomnav {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: var(--z-nav);
+  display: flex;
+  height: calc(var(--bottomnav-h) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border-subtle);
+}
+.bottomnav .tab {
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  height: auto;
+  min-height: var(--tap-min);     /* tap target ≥44px */
+  padding: var(--sp-3) var(--sp-1);
+  border-radius: 0;
+  background: none !important;
+  font-size: var(--fs-3xs);
+  font-weight: var(--fw-medium);
+}
+.bottomnav .tab__icon { font-size: 1.25rem; }
+.bottomnav .tab[aria-selected='true'] { color: var(--accent); background: none; }
+.bottomnav .tab[aria-selected='true']::after { display: none; }
+.bottomnav .tab__label { letter-spacing: 0; text-transform: none; }
+
+/* ==========================================================================
+   CONTENT GRID — shared helpers
+   ========================================================================== */
+.stack    { display: flex; flex-direction: column; gap: var(--sp-6); }
+.stack-sm { display: flex; flex-direction: column; gap: var(--sp-4); }
+.row      { display: flex; align-items: center; gap: var(--sp-4); flex-wrap: wrap; }
+.row-between { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-6); flex-wrap: wrap; }
+.spacer   { flex: 1; }
+
+/* View header (per-tab heading) */
+.view-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-6);
+  flex-wrap: wrap;
+  margin-bottom: var(--sp-6);
+}
+.view-header__title { font-size: var(--fs-xl); font-weight: var(--fw-bold); }
+.view-header__tools { display: flex; align-items: center; gap: var(--sp-4); flex-wrap: wrap; }
+
+/* ==========================================================================
+   TERMINAL LAYOUT — content + right feed rail
+   Anatomy:
+     <div class="terminal-grid">
+       <section class="terminal-grid__main"> chart, consensus, macro, order book </section>
+       <aside class="terminal-grid__rail"> event feed </aside>
+     </div>
+   Mobile-first: single column; the rail drops below. Two columns at ≥xl.
+   ========================================================================== */
+.terminal-grid {
+  display: grid;
+  grid-template-columns: 1fr;     /* mobile/tablet — stacked */
+  gap: var(--sp-6);
+  min-width: 0;
+}
+.terminal-grid__main { display: flex; flex-direction: column; gap: var(--sp-6); min-width: 0; }
+.terminal-grid__rail { min-width: 0; }
+.terminal-grid__rail .panel { height: 100%; }
+.terminal-grid__rail .feed { max-height: 460px; }   /* feed height capped on mobile */
+
+/* Inner grid of the Terminal top area (chart | order book) */
+.terminal-top {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--sp-6);
+  min-width: 0;
+}
+
+/* ==========================================================================
+   CARD MODE FOR TABLES — mobile (table → stack of cards)
+   On mobile the frontend renders .record-card instead of <table>, OR applies
+   stack mode to the table itself (classes below + data-label on td).
+   Preferred: a dedicated .record-card render (simpler and more accessible).
+   Card anatomy:
+     <article class="record-card">
+       <header class="record-card__head">
+         <span class="record-card__title">BTCUSDT</span>
+         <span class="status-pill …">OPEN</span>
+       </header>
+       <dl class="record-card__rows">
+         <div class="record-card__row"><dt>Qty</dt><dd class="num">0.05</dd></div> …
+       </dl>
+     </article>
+   ========================================================================== */
+.record-list { display: flex; flex-direction: column; gap: var(--sp-4); }
+.record-card {
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-lg);
+  padding: var(--sp-6);
+  box-shadow: var(--ring-hairline);
+}
+.record-card__head {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-5);
+  margin-bottom: var(--sp-5);
+}
+.record-card__title { font-weight: var(--fw-bold); font-size: var(--fs-md); display: inline-flex; align-items: center; gap: var(--sp-4); }
+.record-card__rows { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3) var(--sp-6); }
+.record-card__row { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.record-card__row dt { font-size: var(--fs-3xs); color: var(--text-muted); letter-spacing: var(--tracking-wide); text-transform: uppercase; }
+.record-card__row dd { font-size: var(--fs-sm); }
+.record-card__row dd.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.record-card--expandable { cursor: pointer; }
+.record-card__detail { margin-top: var(--sp-5); padding-top: var(--sp-5); border-top: 1px solid var(--border-subtle); }
+
+/* Default (mobile): cards visible, tables hidden.
+   Table ↔ cards switching utilities per breakpoint (JS may simply render
+   the right variant; these classes are the CSS-only fallback). */
+.show-desktop { display: none; }
+.show-mobile  { display: block; }
+
+/* ==========================================================================
+   RESPONSIVE BREAKPOINTS (mobile-first, min-width)
+   ========================================================================== */
+
+/* --- ≥ sm (480px): large phone — KPIs in 2 columns, header price partially visible --- */
+@media (min-width: 480px) {
+  .app-main { padding: var(--sp-6); padding-bottom: calc(var(--bottomnav-h) + env(safe-area-inset-bottom) + var(--sp-6)); }
+  .record-card__rows { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* --- ≥ md (768px): tablet (portrait) — desktop navigation, price in the header,
+       full tables (cards hidden), buttons with labels --- */
+@media (min-width: 768px) {
+  .app-main {
+    padding: var(--sp-8);
+    padding-bottom: var(--sp-12);   /* no bottom nav anymore */
+  }
+  .tabbar    { display: flex; }
+  .bottomnav { display: none; }
+
+  .app-header__center { display: flex; }
+  .app-header__actions .btn-label { display: inline; }
+
+  /* Tables instead of cards */
+  .show-desktop { display: block; }
+  .show-mobile  { display: none; }
+
+  .terminal-grid__rail .feed { max-height: none; }
+}
+
+/* --- ≥ lg (1024px): tablet landscape / small laptop —
+       chart and order book side by side inside the Terminal; wider KPIs --- */
+@media (min-width: 1024px) {
+  .terminal-top {
+    grid-template-columns: minmax(0, 1fr) clamp(220px, 24vw, 300px); /* chart | order book */
+  }
+  .view-header__title { font-size: var(--fs-2xl); }
+}
+
+/* --- ≥ xl (1280px): desktop — Terminal in two columns (content + right rail) --- */
+@media (min-width: 1280px) {
+  .terminal-grid {
+    grid-template-columns: minmax(0, 1fr) var(--rail-w);
+    align-items: start;
+  }
+  /* The rail sticks and stretches to the viewport height below header+tabs */
+  .terminal-grid__rail {
+    position: sticky;
+    top: calc(var(--header-h) + var(--tabbar-h) + var(--sp-8));
+    height: calc(100dvh - var(--header-h) - var(--tabbar-h) - var(--sp-16));
+  }
+  .terminal-grid__rail .feed { max-height: none; height: 100%; }
+}
+
+/* --- ≥ 2xl (1600px): wide desktop — more breathing room, wider rail --- */
+@media (min-width: 1600px) {
+  :root { --rail-w: 420px; }
+  .app-main { padding: var(--sp-10) var(--sp-12); }
+}
+
+/* ==========================================================================
+   ORIENTATION — phone in landscape: tighten vertical chrome, compact feed
+   ========================================================================== */
+@media (max-width: 767px) and (orientation: landscape) {
+  .app-header { height: 44px; }
+  .terminal-grid__rail .feed { max-height: 300px; }
+}
+
+/* ==========================================================================
+   CONTAINER QUERIES — components adapt to the parent width rather than the
+   viewport (useful for panels placed in different grid columns).
+   Apply `container-type: inline-size` to .panel when needed; example — a KPI
+   grid inside a narrow panel.
+   ========================================================================== */
+.cq { container-type: inline-size; }
+@container (max-width: 360px) {
+  .kpi-grid { grid-template-columns: 1fr; }
+  .consensus__scores { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ==========================================================================
+   PRINT (just in case — exporting the statistics report)
+   ========================================================================== */
+@media print {
+  .app-header, .tabbar, .bottomnav, .toast-stack, .modal-overlay { display: none !important; }
+  body { background: #fff; color: #000; }
+  .panel, .kpi, .record-card { box-shadow: none; border-color: #ccc; }
+}

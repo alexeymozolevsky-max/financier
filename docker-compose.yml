@@ -1,0 +1,122 @@
+# docker-compose.yml — единый стек: Redis + PostgreSQL + торговый движок + BFF + веб-терминал.
+# docker-compose.yml — full stack: Redis + PostgreSQL + trading engine + BFF + web terminal.
+# ‎docker-compose.yml — סטאק מלא: Redis + PostgreSQL + מנוע מסחר + BFF + טרמינל ווב.‎
+
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    # Bound to localhost only — exposed for local debugging, not to the network
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G # In-memory hot state: order books, caches, Pub/Sub
+
+  postgres:
+    # TimescaleDB HA image ships with the pgvector extension included
+    image: timescale/timescaledb-ha:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-quant_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-quant_password}
+      POSTGRES_DB: ${POSTGRES_DB:-quant_db}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/home/postgres/pgdata/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-quant_user} -d ${POSTGRES_DB:-quant_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 4G # Cold storage; pgvector HNSW indexes are RAM-hungry
+
+  engine:
+    build:
+      context: ./engine
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      # All values come from .env (see .env.example)
+      - ENVIRONMENT=${ENVIRONMENT}
+      - DATABASE_URL=${DATABASE_URL}
+      - REDIS_URL=${REDIS_URL}
+      - BROKER_BASE_URL=${BROKER_BASE_URL}
+      - BROKER_API_KEY=${BROKER_API_KEY}
+      - BROKER_API_SECRET=${BROKER_API_SECRET}
+      - LLM_API_KEY=${LLM_API_KEY}
+      - LLM_BASE_URL=${LLM_BASE_URL}
+      - MARKET_DATA_URL=${MARKET_DATA_URL}
+      - ATR_MULTIPLIER=${ATR_MULTIPLIER}
+      - MAX_CAPITAL_RISK_PCT=${MAX_CAPITAL_RISK_PCT}
+      - MAX_POSITION_SIZE_PCT=${MAX_POSITION_SIZE_PCT}
+      # Registry of traded instruments (multi-instrument in PAPER). JSON array of
+      # per-ticker configs; tick_size is optional (None → resolved from the
+      # exchange specification during warmup).
+      - 'INSTRUMENTS=[{"ticker": "BTCUSDT", "tick_size": "0.1"}, {"ticker": "ETHUSDT"}]'
+    ports:
+      - "8000:8000"
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 2G
+
+  bff:
+    build:
+      context: ./ui/bff
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      - REDIS_URL=redis://redis:6379
+      # BFF talks to Postgres via plain asyncpg (no SQLAlchemy), hence the plain scheme
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-quant_user}:${POSTGRES_PASSWORD:-quant_password}@postgres:5432/${POSTGRES_DB:-quant_db}
+      - ENVIRONMENT=${ENVIRONMENT:-PAPER}
+      # Kill switch / Flatten commands over WebSocket. Keep enabled on a local
+      # PAPER stand; set to 0 (or put an auth layer in front) before any LIVE
+      # or publicly reachable deployment.
+      - BFF_ALLOW_COMMANDS=${BFF_ALLOW_COMMANDS:-1}
+      # Flatten stage A escalates the kill switch (does NOT close open positions).
+      # Real close-all sits behind this flag and must be enabled deliberately.
+      - BFF_ENABLE_REAL_FLATTEN=${BFF_ENABLE_REAL_FLATTEN:-0}
+    ports:
+      - "8080:8080"
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./ui/frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "8090:80"
+    depends_on:
+      - bff
+
+volumes:
+  redis_data:
+  postgres_data:

@@ -1,0 +1,330 @@
+/* ============================================================================
+   signals.css — слой сигналов на графике (Signal Canvas): легенда-чипы,
+   тултип, пульс свежего сигнала, тинт-индикатор консенсуса и подсветка
+   активной строки ленты.
+
+   signals.css — on-chart signal layer (Signal Canvas). Load AFTER
+   components.css and BEFORE layout.css. Contains: legend chips
+   (.signal-legend, .chip), tooltip (.signal-tooltip), fresh-signal pulse
+   (.signal-pulse), consensus tint indicator (.chart-host--long/short),
+   active feed-row highlight (.feed__item--active), and
+   prefers-reduced-motion handling.
+
+   signals.css — שכבת הסיגנלים על הגרף (Signal Canvas): צ'יפים של מקרא,
+   tooltip, פעימת סיגנל טרי, חיווי גוון לכיוון הקונצנזוס והדגשת השורה
+   הפעילה בפיד האירועים.
+   ============================================================================ */
+
+/* ==========================================================================
+   ░░ LAYER FILTER LEGEND (chips) ░░
+   Anatomy:
+     <div class="signal-legend" role="group" aria-label="…">
+       <button class="chip" role="switch" aria-checked="true" data-layer="anomaly">
+         <i class="chip__glyph chip__glyph--arrow"></i>
+         Anomalies
+         <span class="chip__count">12</span>
+       </button>
+       ...
+     </div>
+   ========================================================================== */
+.signal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+}
+
+/* Layer toggle chip */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  height: 22px;
+  padding: 0 var(--sp-4);
+  border-radius: var(--r-pill);
+  font-family: var(--font-ui);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    border-color     var(--dur-fast) var(--ease-standard),
+    color            var(--dur-fast) var(--ease-standard);
+}
+
+.chip:hover {
+  background: var(--surface-raised);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+/* Layer enabled */
+.chip[aria-checked="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+/* Layer disabled */
+.chip[aria-checked="false"],
+.chip--off {
+  color: var(--text-muted);
+  border-color: var(--border-subtle);
+}
+
+.chip[aria-checked="false"] .chip__glyph,
+.chip--off .chip__glyph {
+  opacity: 0.4;
+}
+
+/* Keyboard focus */
+.chip:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-shadow);
+}
+
+/* Glyph (marker shape) */
+.chip__glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 10px;
+  height: 10px;
+  flex: none;
+}
+
+/* Up arrow — arrowUp markers */
+.chip__glyph--arrow::before {
+  content: '';
+  display: block;
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-bottom: 8px solid currentColor;
+}
+
+/* Circle — circle markers */
+.chip__glyph--circle::before {
+  content: '';
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Square — square markers */
+.chip__glyph--square::before {
+  content: '';
+  display: block;
+  width: 8px;
+  height: 8px;
+  background: currentColor;
+  border-radius: 1px;
+}
+
+/* Line — for price-line layers (VWAP/VPOC/VAH/VAL) */
+.chip__glyph--line::before {
+  content: '';
+  display: block;
+  width: 12px;
+  height: 2px;
+  background: currentColor;
+  border-radius: 1px;
+}
+
+/* Glyph color per layer (semantic, keyed by data-layer) */
+.chip[data-layer="anomaly"] .chip__glyph { color: var(--warning); }
+.chip[data-layer="exec"]    .chip__glyph { color: var(--up); }
+.chip[data-layer="consensus"] .chip__glyph { color: var(--accent); }
+.chip[data-layer="order"]   .chip__glyph { color: var(--accent); }
+.chip[data-layer="intent"]  .chip__glyph { color: var(--warning); }
+.chip[data-layer="ai"]      .chip__glyph { color: var(--info); }
+.chip[data-layer="vwap"]    .chip__glyph { color: var(--accent); }
+.chip[data-layer="vpoc"]    .chip__glyph { color: var(--warning); }
+.chip[data-layer="vah"]     .chip__glyph { color: var(--neutral); }
+.chip[data-layer="val"]     .chip__glyph { color: var(--neutral); }
+
+/* Marker count inside the chip */
+.chip__count {
+  color: var(--text-muted);
+  font-size: var(--fs-3xs);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  min-width: 1ch;
+}
+
+/* ==========================================================================
+   ░░ SIGNAL TOOLTIP ░░
+   Positioned by JS as position:absolute inside .chart-host.
+   A single node — reused on every hover.
+   Anatomy:
+     <div class="signal-tooltip" hidden>
+       <div class="signal-tooltip__kind">ANOMALY</div>
+       <div class="signal-tooltip__row">
+         <span class="signal-tooltip__label">Time</span>
+         <span class="signal-tooltip__val">12:30:05</span>
+       </div>
+       ...
+     </div>
+   ========================================================================== */
+.signal-tooltip {
+  position: absolute;
+  z-index: var(--z-tooltip);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-md);
+  padding: var(--sp-4) var(--sp-6);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  pointer-events: none;
+  max-width: 240px;
+  min-width: 160px;
+  /* Smooth fade-in */
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.signal-tooltip[hidden] {
+  display: none;
+}
+
+/* Heading per layer type */
+.signal-tooltip__kind {
+  font-size: var(--fs-3xs);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  margin-bottom: var(--sp-3);
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+/* Heading color per type */
+.signal-tooltip__kind--anomaly  { color: var(--warning); }
+.signal-tooltip__kind--exec     { color: var(--up); }
+.signal-tooltip__kind--consensus { color: var(--accent); }
+.signal-tooltip__kind--order    { color: var(--accent); }
+.signal-tooltip__kind--intent   { color: var(--warning); }
+.signal-tooltip__kind--ai       { color: var(--info); }
+
+/* Label/value row */
+.signal-tooltip__row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--sp-3) var(--sp-4);
+  align-items: baseline;
+  line-height: var(--lh-snug);
+}
+
+.signal-tooltip__label {
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.signal-tooltip__val {
+  color: var(--text);
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.signal-tooltip__val--up   { color: var(--up); }
+.signal-tooltip__val--down { color: var(--down); }
+
+/* ==========================================================================
+   ░░ FRESH-SIGNAL PULSE (DOM overlay) ░░
+   Positioned by JS via timeToX/priceToY inside .chart-host.
+   ========================================================================== */
+.signal-pulse {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  /* translate(-50%, -50%) centers the node on its coordinates */
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: calc(var(--z-tooltip) - 1);
+  animation: signal-pulse var(--dur-slow) var(--ease-out) forwards;
+}
+
+@keyframes signal-pulse {
+  from {
+    transform: translate(-50%, -50%) scale(0.5);
+    opacity: 0.9;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(2.4);
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   ░░ CONSENSUS DIRECTION TINT INDICATOR ░░
+   A 3px left edge strip on .chart-host that follows the QCS direction.
+   JS toggles .chart-host--long / --short / --neutral.
+   ========================================================================== */
+.chart-host {
+  /* position:relative — the tooltip and the pulse (position:absolute) are
+     positioned relative to this container; param.point.x/y are coordinates
+     within it */
+  position: relative;
+  transition: box-shadow var(--dur-base) var(--ease-standard);
+}
+
+.chart-host--long {
+  box-shadow: inset 3px 0 0 var(--up);
+}
+
+.chart-host--short {
+  box-shadow: inset 3px 0 0 var(--down);
+}
+
+.chart-host--neutral {
+  box-shadow: inset 3px 0 0 var(--border-subtle);
+}
+
+/* ==========================================================================
+   ░░ ACTIVE FEED ROW (highlighted when a chart marker is clicked) ░░
+   Overrides the event-type left strip (inset box-shadow) while active.
+   ========================================================================== */
+.feed__item--active {
+  background: var(--accent-soft);
+  box-shadow: inset 2px 0 0 var(--accent);
+  transition: background-color var(--dur-fast) var(--ease-standard);
+}
+
+/* ==========================================================================
+   ░░ ACCESSIBILITY: PREFERS-REDUCED-MOTION ░░
+   Pulse / tint transition / tooltip fade → instant or static.
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .signal-pulse {
+    animation: none;
+    opacity: 0.6;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  .chart-host {
+    transition: none;
+  }
+
+  .signal-tooltip {
+    transition: none;
+  }
+
+  @keyframes signal-pulse {
+    from, to {
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 0.6;
+    }
+  }
+}

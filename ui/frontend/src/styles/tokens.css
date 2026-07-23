@@ -1,0 +1,342 @@
+/* ============================================================================
+   tokens.css — Дизайн-токены веб-терминала financier
+   ----------------------------------------------------------------------------
+   Плотный профессиональный трейдинг-терминал с тёмной темой по умолчанию.
+   Двухслойная модель: примитивная палитра и семантические роли (поверхности,
+   текст, рыночные цвета, типографика, отступы, тени, z-индексы). Компоненты
+   ссылаются только на семантические токены — тема меняется без правок разметки.
+
+   Design tokens for the financier trading terminal (Binance/Bybit
+   Futures-class density). Two-layer model: (1) PRIMITIVES (--c-*, raw HEX) —
+   the palette, never referenced by components directly; (2) SEMANTIC roles
+   (--bg, --text, --up, ...) — the only tokens the frontend consumes, which
+   enables theme switching without touching markup or components. Dark theme
+   is the default; light is available via data-theme="light" or the system
+   preference. Must be loaded FIRST, before base/typography/components/layout.
+   Design references (synthesis, not a copy): Material 3 surfaces/elevation
+   with off-white dark-mode text (#E0E0–#F0F0), WCAG 2.2 AA contrast (body
+   text >=4.5:1, large/UI >=3:1), Bloomberg/Binance density with monospaced
+   numerals and minimal whitespace.
+
+   טוקני עיצוב של טרמינל המסחר financier: פלטת צבעים בסיסית ותפקידים סמנטיים
+   (משטחים, טקסט, צבעי שוק, טיפוגרפיה, ריווח, צללים, z-index). הקומפוננטות
+   משתמשות רק בטוקנים הסמנטיים, ולכן ניתן להחליף ערכת נושא בלי לגעת ב-markup.
+   ערכת הנושא הכהה היא ברירת המחדל.
+   ============================================================================ */
+
+:root {
+  /* ==========================================================================
+     1. PRIMITIVES — raw palette (do NOT reference directly from components)
+     ========================================================================== */
+
+  /* --- Neutral background scale (slate, darkest to lightest) --- */
+  --c-slate-950: #0a0e1a; /* app base (darkest) */
+  --c-slate-900: #0f172a; /* surfaces: cards, panels, header */
+  --c-slate-850: #16203a; /* intermediate (borders / hover background) */
+  --c-slate-800: #1e293b; /* raised surfaces: modals, popovers, hovered row */
+  --c-slate-700: #334155; /* strong borders, dividers */
+  --c-slate-600: #475569; /* weak borders / disabled background */
+  --c-slate-500: #64748b; /* neutral / muted text / icons */
+  --c-slate-400: #94a3b8; /* secondary text */
+  --c-slate-300: #cbd5e1; /* tertiary / bright secondary */
+  --c-slate-100: #f1f5f9; /* primary text (off-white, not pure #fff) */
+  --c-white:     #ffffff;
+
+  /* --- Market semantic colors (direction/state) --- */
+  --c-up-500:    #10b981; /* rise / LONG / BUY / profit */
+  --c-up-400:    #34d399; /* hover / brighter */
+  --c-up-600:    #059669; /* pressed / darker */
+  --c-down-500:  #ef4444; /* fall / SHORT / SELL / loss */
+  --c-down-400:  #f87171;
+  --c-down-600:  #dc2626;
+  --c-accent-500:#38bdf8; /* accent / focus / interactive / links */
+  --c-accent-400:#7dd3fc;
+  --c-accent-600:#0ea5e9;
+  --c-warn-500:  #fbbf24; /* warning / reconnecting / warn statuses */
+  --c-warn-400:  #fcd34d;
+  --c-warn-600:  #f59e0b;
+  --c-info-500:  #818cf8; /* info / neutral accent (intents, AI signals) */
+
+  /* --- Translucent state washes (rgba over dark backgrounds) --- */
+  --c-up-bg:     rgba(16, 185, 129, 0.12);  /* background for up pills/rows */
+  --c-up-bg-2:   rgba(16, 185, 129, 0.20);
+  --c-down-bg:   rgba(239, 68, 68, 0.12);
+  --c-down-bg-2: rgba(239, 68, 68, 0.20);
+  --c-accent-bg: rgba(56, 189, 248, 0.12);
+  --c-warn-bg:   rgba(251, 191, 36, 0.12);
+  --c-neutral-bg:rgba(100, 116, 139, 0.14);
+  --c-overlay:   rgba(3, 6, 15, 0.72);       /* backdrop dimming under modals */
+
+  /* ==========================================================================
+     2. SEMANTICS — roles. THESE are what components and frontend-vanilla use.
+     ========================================================================== */
+
+  /* --- Surfaces (4 elevation levels, dark-mode best practice) --- */
+  --bg:            var(--c-slate-950); /* body background */
+  --surface:       var(--c-slate-900); /* cards, tables, header, panels */
+  --surface-2:     var(--c-slate-850); /* nested blocks, hover background */
+  --surface-raised:var(--c-slate-800); /* modals, popovers, dropdowns, active row */
+  --surface-sunken:#070b14;            /* sunken zones (inputs, order book background) */
+
+  /* --- Text --- */
+  --text:          var(--c-slate-100); /* primary (off-white) */
+  --text-secondary:var(--c-slate-400); /* captions, secondary content */
+  --text-muted:    var(--c-slate-500); /* muted / placeholder / em-dash */
+  --text-inverse:  var(--c-slate-950); /* text on bright fills (buttons) */
+  --text-on-up:    #04130d;            /* dark text on green fill */
+  --text-on-down:  #1a0606;            /* dark text on red fill */
+
+  /* --- Borders / dividers --- */
+  --border:        var(--c-slate-700); /* primary border (>=3:1 against surface) */
+  --border-subtle: var(--c-slate-850); /* subtle row/cell divider */
+  --border-strong: var(--c-slate-600); /* emphasized border (focus zones) */
+
+  /* --- Market semantics (PnL/price/status direction) --- */
+  --up:            var(--c-up-500);
+  --up-hover:      var(--c-up-400);
+  --up-active:     var(--c-up-600);
+  --up-soft:       var(--c-up-bg);     /* soft background wash */
+  --up-soft-2:     var(--c-up-bg-2);
+  --down:          var(--c-down-500);
+  --down-hover:    var(--c-down-400);
+  --down-active:   var(--c-down-600);
+  --down-soft:     var(--c-down-bg);
+  --down-soft-2:   var(--c-down-bg-2);
+  --neutral:       var(--c-slate-500); /* zero/null PnL, NEUTRAL consensus */
+  --neutral-soft:  var(--c-neutral-bg);
+
+  /* --- Interactive / accent --- */
+  --accent:        var(--c-accent-500);
+  --accent-hover:  var(--c-accent-400);
+  --accent-active: var(--c-accent-600);
+  --accent-soft:   var(--c-accent-bg);
+
+  /* --- Statuses / utility --- */
+  --success:       var(--c-up-500);
+  --warning:       var(--c-warn-500);
+  --warning-soft:  var(--c-warn-bg);
+  --danger:        var(--c-down-500);
+  --danger-soft:   var(--c-down-bg);
+  --info:          var(--c-info-500);
+
+  /* --- Focus (visible outline for focus-visible, >=3:1) --- */
+  --focus-ring:        var(--c-accent-500);
+  --focus-ring-width:  2px;
+  --focus-ring-offset: 2px;
+  --focus-shadow:      0 0 0 var(--focus-ring-width) var(--bg),
+                       0 0 0 calc(var(--focus-ring-width) + 2px) var(--focus-ring);
+
+  /* --- Overlay --- */
+  --overlay-bg:    var(--c-overlay);
+
+  /* ==========================================================================
+     3. TYPOGRAPHY
+     ========================================================================== */
+
+  /* Families. UI — Inter; numbers/code — JetBrains Mono (tabular-nums).
+     System fallbacks for when the web font is unavailable (no build step). */
+  --font-ui:   'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+               'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', 'Cascadia Mono',
+               'Consolas', 'Liberation Mono', 'Menlo', monospace;
+
+  /* Type scale (fluid via clamp: min .. preferred(vw) .. max).
+     Dense-terminal baseline: 13px body — compact yet readable. */
+  --fs-3xs: 0.625rem;                              /* 10px — micro labels, badges */
+  --fs-2xs: 0.6875rem;                             /* 11px — table captions */
+  --fs-xs:  0.75rem;                               /* 12px — small UI, cells */
+  --fs-sm:  0.8125rem;                             /* 13px — BASE for body/tables */
+  --fs-md:  0.875rem;                              /* 14px — standard text/buttons */
+  --fs-lg:  1rem;                                  /* 16px — subheadings */
+  --fs-xl:  clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem);  /* 18–22px — section headings */
+  --fs-2xl: clamp(1.375rem, 1.2rem + 0.9vw, 1.875rem);   /* 22–30px — large KPI/price */
+  --fs-3xl: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem);      /* 28–40px — hero number (price) */
+
+  /* Line height */
+  --lh-tight:  1.15; /* numbers/headings/tables */
+  --lh-snug:   1.3;
+  --lh-normal: 1.5;  /* text paragraphs */
+
+  /* Weight */
+  --fw-regular:  400;
+  --fw-medium:   500;
+  --fw-semibold: 600;
+  --fw-bold:     700;
+
+  /* Tracking */
+  --tracking-tight: -0.01em;
+  --tracking-wide:   0.04em; /* CAPS labels, environment badges */
+
+  /* ==========================================================================
+     4. SPACING — 4px-based scale (dense)
+     ========================================================================== */
+  --sp-0:  0;
+  --sp-1:  0.125rem; /* 2px */
+  --sp-2:  0.25rem;  /* 4px  — base step */
+  --sp-3:  0.375rem; /* 6px */
+  --sp-4:  0.5rem;   /* 8px */
+  --sp-5:  0.625rem; /* 10px */
+  --sp-6:  0.75rem;  /* 12px */
+  --sp-8:  1rem;     /* 16px */
+  --sp-10: 1.25rem;  /* 20px */
+  --sp-12: 1.5rem;   /* 24px */
+  --sp-16: 2rem;     /* 32px */
+  --sp-20: 2.5rem;   /* 40px */
+  --sp-24: 3rem;     /* 48px */
+
+  /* Table row density (pro-terminal compact mode) */
+  --row-h:        28px;  /* dense table row height */
+  --row-h-cozy:   34px;  /* "cozy" density (optional) */
+  --cell-px:      var(--sp-6); /* horizontal cell padding 12px */
+  --cell-py:      var(--sp-3); /* vertical cell padding 6px */
+
+  /* Touch target (mobile/accessibility): >=44px */
+  --tap-min: 44px;
+
+  /* ==========================================================================
+     5. RADII
+     ========================================================================== */
+  --r-xs:   4px;
+  --r-sm:   6px;
+  --r-md:   8px;   /* buttons, fields, pills */
+  --r-lg:   12px;  /* cards, panels */
+  --r-xl:   16px;  /* modals, large cards */
+  --r-pill: 999px; /* pills/badges/toggles */
+  --r-circle: 50%;
+
+  /* ==========================================================================
+     6. SHADOWS (dark theme — soft shadows built on black plus a light outline)
+     ========================================================================== */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.55);
+  --shadow-xl: 0 20px 50px rgba(0, 0, 0, 0.6);
+  /* Hairline inset ring for raised surfaces (edge legibility on dark) */
+  --ring-hairline: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --glow-up:   0 0 0 1px var(--up),   0 0 12px rgba(16, 185, 129, 0.25);
+  --glow-down: 0 0 0 1px var(--down), 0 0 12px rgba(239, 68, 68, 0.25);
+  --glow-warn: 0 0 0 1px var(--warning), 0 0 12px rgba(251, 191, 36, 0.25);
+
+  /* ==========================================================================
+     7. MOTION — durations and easing curves
+     ========================================================================== */
+  --dur-instant: 80ms;
+  --dur-fast:    140ms;
+  --dur-base:    220ms;
+  --dur-slow:    320ms;
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);  /* M3 standard */
+  --ease-out:      cubic-bezier(0.0, 0, 0.2, 1);  /* entrance */
+  --ease-in:       cubic-bezier(0.4, 0, 1, 1);    /* exit */
+  --ease-spring:   cubic-bezier(0.34, 1.56, 0.64, 1); /* pills/toggles */
+
+  /* Value-change highlight (flash up/down on tick) */
+  --flash-up-bg:   rgba(16, 185, 129, 0.28);
+  --flash-down-bg: rgba(239, 68, 68, 0.28);
+  --flash-dur:     560ms;
+
+  /* ==========================================================================
+     8. Z-INDEX (single ladder)
+     ========================================================================== */
+  --z-base:      0;
+  --z-sticky:    100;  /* sticky table headers */
+  --z-header:    200;  /* app header */
+  --z-nav:       210;  /* bottom tab navigation (mobile) */
+  --z-dropdown:  300;  /* menus, selectors */
+  --z-overlay:   400;  /* backdrop dimming */
+  --z-modal:     410;  /* modal windows */
+  --z-toast:     500;  /* toasts */
+  --z-tooltip:   600;  /* tooltips — above everything */
+
+  /* ==========================================================================
+     9. APP SHELL DIMENSIONS
+     ========================================================================== */
+  --header-h:    52px;  /* header height */
+  --tabbar-h:    56px;  /* desktop tab navigation height */
+  --bottomnav-h: 60px;  /* bottom navigation height (mobile) */
+  --rail-w:      clamp(300px, 24vw, 380px); /* right feed rail on the Terminal */
+  --content-max: 1920px; /* max content width (ultrawide) */
+
+  /* ==========================================================================
+     10. BREAKPOINTS (reference values; media queries live in layout.css).
+         CSS cannot read var() inside @media, so these serve as documentation
+         and a JS reference. Mobile-first: base styles apply below sm.
+     ========================================================================== */
+  --bp-sm:  480px;   /* large phone */
+  --bp-md:  768px;   /* tablet (portrait) — side layout logic appears */
+  --bp-lg:  1024px;  /* tablet landscape / small laptop — full tables */
+  --bp-xl:  1280px;  /* desktop — grid with right rail */
+  --bp-2xl: 1600px;  /* wide desktop — expanded rail */
+}
+
+/* ============================================================================
+   LIGHT THEME (optional via data-theme="light").
+   Dark is the default. Light is provided for design-system completeness;
+   the terminal targets dark, but the token contract is preserved (same roles).
+   ============================================================================ */
+:root[data-theme='light'] {
+  --bg:            #f4f6fb;
+  --surface:       #ffffff;
+  --surface-2:     #eef1f7;
+  --surface-raised:#ffffff;
+  --surface-sunken:#e7ebf3;
+
+  --text:          #0f172a;
+  --text-secondary:#475569;
+  --text-muted:    #64748b;
+  --text-inverse:  #ffffff;
+
+  --border:        #d2d9e6;
+  --border-subtle: #e6eaf2;
+  --border-strong: #b6c0d4;
+
+  --up:            #059669;
+  --down:          #dc2626;
+  --accent:        #0284c7;
+  --warning:       #d97706;
+  --neutral:       #64748b;
+  /* --info override for light theme — AA contrast (#4f46e5 on white >=4.5:1) */
+  --info:          #4f46e5;
+
+  --up-soft:       rgba(5, 150, 105, 0.12);
+  --down-soft:     rgba(220, 38, 38, 0.12);
+  --accent-soft:   rgba(2, 132, 199, 0.12);
+  --warning-soft:  rgba(217, 119, 6, 0.14);
+  --neutral-soft:  rgba(100, 116, 139, 0.14);
+  --overlay-bg:    rgba(15, 23, 42, 0.42);
+  --focus-shadow:  0 0 0 var(--focus-ring-width) var(--bg),
+                   0 0 0 calc(var(--focus-ring-width) + 2px) var(--accent);
+  --ring-hairline: inset 0 0 0 1px rgba(15, 23, 42, 0.06);
+}
+
+/* Respect the system preference when data-theme is NOT set explicitly.
+   The terminal defaults to dark, so light kicks in ONLY when the OS asks
+   for light AND the user has not pinned a theme via the attribute. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    --bg:            #f4f6fb;
+    --surface:       #ffffff;
+    --surface-2:     #eef1f7;
+    --surface-raised:#ffffff;
+    --surface-sunken:#e7ebf3;
+    --text:          #0f172a;
+    --text-secondary:#475569;
+    --text-muted:    #64748b;
+    --text-inverse:  #ffffff;
+    --border:        #d2d9e6;
+    --border-subtle: #e6eaf2;
+    --border-strong: #b6c0d4;
+    --up:            #059669;
+    --down:          #dc2626;
+    --accent:        #0284c7;
+    --warning:       #d97706;
+    /* --info override for light theme — AA contrast */
+    --info:          #4f46e5;
+    --up-soft:       rgba(5, 150, 105, 0.12);
+    --down-soft:     rgba(220, 38, 38, 0.12);
+    --accent-soft:   rgba(2, 132, 199, 0.12);
+    --warning-soft:  rgba(217, 119, 6, 0.14);
+    --overlay-bg:    rgba(15, 23, 42, 0.42);
+    --ring-hairline: inset 0 0 0 1px rgba(15, 23, 42, 0.06);
+  }
+}

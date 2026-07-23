@@ -1,0 +1,61 @@
+# CI quality gate: lint (ruff) + types (mypy) + tests (pytest against a real Redis).
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: engine
+
+    services:
+      # Tests use a REAL Redis on an isolated db=15 — honest Lua semantics for
+      # OCC-merge / Circuit Breaker scripts (see engine/tests/conftest.py).
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 5
+
+    env:
+      # Settings() (engine/app/config.py) requires these variables at import time.
+      # Tests never reach Postgres or the broker — the values are dummies.
+      ENVIRONMENT: PAPER
+      REDIS_URL: redis://localhost:6379/0
+      DATABASE_URL: postgresql+asyncpg://ci:ci@localhost:5432/ci
+      BROKER_API_KEY: ci-dummy-key
+      MARKET_DATA_URL: http://127.0.0.1:8000
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: engine/requirements-dev.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Ruff (lint)
+        run: ruff check app tests
+
+      - name: Mypy (types)
+        run: mypy
+
+      - name: Pytest
+        run: pytest tests -q

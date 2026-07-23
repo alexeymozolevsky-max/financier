@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="financier — торговый терминал алготрейдинга" />
+  <title>financier terminal</title>
+
+  <!-- Fonts (CDN). Fallbacks: --font-ui / --font-mono in tokens.css -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Design system: cascade order strictly follows DESIGN.md §1 -->
+  <link rel="stylesheet" href="/src/styles/tokens.css" />
+  <link rel="stylesheet" href="/src/styles/base.css" />
+  <link rel="stylesheet" href="/src/styles/typography.css" />
+  <link rel="stylesheet" href="/src/styles/components.css" />
+  <link rel="stylesheet" href="/src/styles/signals.css" />
+  <link rel="stylesheet" href="/src/styles/layout.css" />
+
+  <!-- Vendored UMD bundle of lightweight-charts (global window.LightweightCharts).
+       Loaded BEFORE app.js — it is not an ES module, and the global must exist when modules start. -->
+  <script src="/src/vendor/lightweight-charts.standalone.production.js"></script>
+</head>
+<body>
+  <!-- a11y: the first element in body is a skip link to the main content -->
+  <a class="skip-link" href="#main">К содержимому</a>
+
+  <!-- The header, navigation, and main area are mounted by shell.js / nav.js / router.js.
+       Root mount point: -->
+  <div id="app-shell-root"></div>
+
+  <!-- Toast container (aria-live for screen readers) -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- Entry point: ES module; type="module" enables strict mode and deferred loading -->
+  <script type="module" src="/src/app.js"></script>
+</body>
+</html>

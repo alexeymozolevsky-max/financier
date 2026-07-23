@@ -1,0 +1,332 @@
+/* ============================================================================
+   base.css — reset/normalize и базовый слой веб-терминала financier:
+   box-sizing, базовый фон и цвет, тёмные тонкие скроллбары, доступный
+   focus-visible, prefers-reduced-motion, безопасные зоны и поведение форм.
+
+   base.css — reset/normalize and the base layer of the financier web
+   terminal. Load SECOND (after tokens.css). Defines box-sizing, base
+   background/color, thin dark scrollbars, accessible :focus-visible styling,
+   prefers-reduced-motion support, env() safe-area insets, and baseline
+   form-element behavior.
+
+   base.css — שכבת reset/normalize והבסיס של טרמינל financier: box-sizing,
+   רקע וצבע בסיסיים, פסי גלילה כהים ודקים, מיקוד נגיש (focus-visible),
+   כיבוד prefers-reduced-motion, אזורי safe-area והתנהגות בסיסית של טפסים.
+   ============================================================================ */
+
+/* --- Reset (modern, minimal) --- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  /* Respect user font scaling: never block zoom; the base size derives
+     from the root rem. */
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* Smooth anchor scrolling; disabled under reduced-motion (below). */
+  scroll-behavior: smooth;
+  /* Native controls (Firefox scrollbars, checkboxes) follow the dark theme. */
+  color-scheme: dark;
+  tab-size: 4;
+}
+
+:root[data-theme='light'] html,
+html:where([data-theme='light']) {
+  color-scheme: light;
+}
+
+body {
+  min-height: 100svh;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);          /* 13px base — dense terminal */
+  line-height: var(--lh-normal);
+  font-weight: var(--fw-regular);
+  letter-spacing: var(--tracking-tight);
+
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-synthesis: none;
+
+  /* Safe-area insets for notches/system bars (iOS notch, Android nav). */
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+
+  /* No rubber-band overscroll on the root — a terminal, not a landing page. */
+  overscroll-behavior-y: none;
+}
+
+/* --- Media / embedded content --- */
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+svg {
+  fill: currentColor;
+}
+
+/* --- Typography roots (the detailed scale lives in typography.css) --- */
+h1, h2, h3, h4, h5, h6 {
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--text);
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease-standard);
+}
+a:hover {
+  color: var(--accent-hover);
+}
+
+b,
+strong {
+  font-weight: var(--fw-semibold);
+}
+
+small {
+  font-size: var(--fs-xs);
+}
+
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--font-mono);
+  font-size: 0.95em;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+hr {
+  border: none;
+  border-top: 1px solid var(--border-subtle);
+  margin: var(--sp-6) 0;
+}
+
+/* --- Forms: inherit the font, drop native borders --- */
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  background: none;
+  border: none;
+}
+
+button {
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled,
+[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
+/* Number inputs without spinners (only import/backtest numbers are typed). */
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+/* Chrome autofill must not bleach the field under the dark theme. */
+input:-webkit-autofill,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--text);
+  transition: background-color 5000s ease-in-out 0s;
+  box-shadow: 0 0 0 1000px var(--surface-sunken) inset;
+}
+
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
+  width: 100%;
+}
+
+/* ============================================================================
+   FOCUS — accessibility. Hide the outline for mouse, show it for keyboard.
+   ============================================================================ */
+
+/* Remove the default outline, but never leave elements without an indicator:
+   :focus-visible below provides a clear ring (≥3:1 contrast). */
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-shadow);
+  border-radius: var(--r-xs);
+  position: relative;
+  z-index: 1;
+}
+
+/* Elements with their own radius keep it when focused. */
+.btn:focus-visible,
+.field:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[role='tab']:focus-visible,
+.pill:focus-visible {
+  border-radius: inherit;
+}
+
+/* Tables: the container is focusable (tabindex=0) for keyboard scrolling. */
+.table-scroll:focus-visible {
+  box-shadow: var(--focus-shadow);
+}
+
+/* ============================================================================
+   SCROLLBARS — dark, thin (WebKit + Firefox)
+   ============================================================================ */
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+/* WebKit / Chromium */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background-color: var(--border);
+  border-radius: var(--r-pill);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--border-strong);
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Extra-thin scrollbar for dense inner areas (order book, event feed). */
+.scroll-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+/* ============================================================================
+   ACCESSIBILITY UTILITIES
+   ============================================================================ */
+
+/* Screen-reader only (e.g. headings of tables hidden on mobile). */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Skip link — the first Tab press jumps to the main content. */
+.skip-link {
+  position: absolute;
+  left: var(--sp-4);
+  top: -100px;
+  z-index: var(--z-tooltip);
+  padding: var(--sp-3) var(--sp-6);
+  background: var(--accent);
+  color: var(--text-inverse);
+  border-radius: var(--r-md);
+  font-weight: var(--fw-semibold);
+  transition: top var(--dur-fast) var(--ease-out);
+}
+.skip-link:focus {
+  top: var(--sp-4);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ============================================================================
+   MOTION — respect prefers-reduced-motion
+   ============================================================================ */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================================
+   HIGH CONTRAST — strengthen borders/focus
+   ============================================================================ */
+@media (prefers-contrast: more) {
+  :root {
+    --border: var(--c-slate-500);
+    --border-subtle: var(--c-slate-700);
+    --text-secondary: var(--c-slate-300);
+    --focus-ring-width: 3px;
+  }
+}
+
+/* Text selection — accent background. */
+::selection {
+  background: var(--accent-soft);
+  color: var(--text);
+}
